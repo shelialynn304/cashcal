@@ -65,6 +65,8 @@
       "@type": "WebPage",
       "@id": "https://edgeoverluck.com/blackjack-bankroll-calculator.html#webpage",
       "url": "https://edgeoverluck.com/blackjack-bankroll-calculator.html",
+      "dateModified": "2026-12-07",
+      "author": { "@type": "Person", "name": "Shelia Willey", "url": "https://edgeoverluck.com/about.html" },
       "name": "Blackjack Bankroll Calculator",
       "description": "Use this blackjack bankroll calculator to test bankroll, bet size, house edge, and hands played. Estimate bust risk, expected loss, and profit chance before you play.",
       "isPartOf": {
@@ -492,6 +494,8 @@
             <li><strong>Assumes:</strong> Your entered bankroll, bet size, session length, table edge/rules, and a simplified variance model.</li>
             <li><strong>Does not guarantee:</strong> Bankroll survival, profit, or safe gambling conditions.</li>
           </ul>
+          <p><strong>How the math works:</strong> Expected loss is house edge &times; bet &times; hands, so 100 hands at $4 with a 0.5% edge averages a $2 loss. Swings come from a table of real blackjack hand results (3:2 blackjacks, doubles, and splits) taken from a 10-million-round simulation of 6-deck basic-strategy play. Each hand has a spread of about 1.15 bets, which is why a 0.5% edge can still bust a short bankroll. Automated tests check that the outcome table adds up to 100% and matches the house edge you enter.</p>
+          <p class="small-note">Built and maintained by <a href="about.html">Shelia Willey</a>. Last reviewed December 2026. Full details: <a href="model-assumptions.html">Model Assumptions</a>.</p>
           <p class="small-note">For limits, warning signs, and help resources, read our <a href="responsible-gambling.html" data-track-event="responsible_gambling_click" data-track-label="Responsible Gambling Guide from Methodology">responsible gambling guide</a>.</p>
         </section>
 
