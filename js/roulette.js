@@ -32,6 +32,9 @@
     activeBets: [],
     lastBets: [],
     totalSpins: 0,
+    totalWagered: 0,
+    expectedNet: 0,
+    netVariance: 0,
     currentStreakType: null,
     currentStreakCount: 0,
     biggestWin: 0,
@@ -78,10 +81,23 @@
     biggestWin: $('rouletteBiggestWin'),
     biggestLoss: $('rouletteBiggestLoss'),
     totalSpins: $('rouletteTotalSpins'),
+    totalWagered: $('rouletteTotalWagered'),
+    expectedResult: $('rouletteExpectedResult'),
+    actualResult: $('rouletteActualResult'),
+    typicalRange: $('rouletteTypicalRange'),
+    theoryNote: $('rouletteTheoryNote'),
     explanation: $('rouletteExplanation')
   };
 
   if (!els.table || !els.spinButton) return;
+
+  const THEORY_MIN_SPINS = 30;
+  const THEORY_DEFAULT_NOTE = 'Spin to compare your real result with what the house edge predicts for the bets you placed.';
+
+  function signedMoney(value) {
+    if (Math.abs(value) < 0.005) return toMoney(0);
+    return `${value > 0 ? '+' : '-'}${toMoney(Math.abs(value))}`;
+  }
 
   function toMoney(value) {
     return `$${Number(value).toFixed(2)}`;
@@ -272,6 +288,7 @@
     els.biggestWin.textContent = toMoney(state.biggestWin);
     els.biggestLoss.textContent = toMoney(state.biggestLoss);
     els.totalSpins.textContent = String(state.totalSpins);
+    updateTheoryPanel();
     els.soundToggle.textContent = state.muted ? 'Sound Off' : 'Sound On';
     els.soundToggle.setAttribute('aria-pressed', String(state.muted));
   }
@@ -473,6 +490,55 @@
     }
   }
 
+  // Net result of one bet on one pocket. Used by both the live spin and the
+  // exact expected-value math, so the two can never disagree on payouts.
+  function betNetResult(value, bet) {
+    const payout = bet.betType === 'single' ? STRAIGHT_PAYOUT : EVEN_MONEY_PAYOUT;
+    return didBetWin(value, bet) ? bet.betAmount * payout : -bet.betAmount;
+  }
+
+  // Exact mean and variance of one spin's net result, by enumerating every
+  // pocket on the wheel (each equally likely). Handles several bets on the
+  // same spin correctly, e.g. red + black together.
+  function spinMoments(spinBets, wheelType) {
+    const numbers = wheelNumbers(wheelType);
+    const nets = numbers.map(function (value) {
+      return spinBets.reduce(function (total, bet) { return total + betNetResult(value, bet); }, 0);
+    });
+    const mean = nets.reduce(function (total, net) { return total + net; }, 0) / nets.length;
+    const variance = nets.reduce(function (total, net) { return total + (net - mean) * (net - mean); }, 0) / nets.length;
+    return { mean: mean, variance: variance };
+  }
+
+  function updateTheoryPanel() {
+    if (!els.totalWagered) return;
+    const actual = state.bankroll - state.startingBankroll;
+    els.totalWagered.textContent = toMoney(state.totalWagered);
+    els.expectedResult.textContent = signedMoney(state.expectedNet);
+    els.actualResult.textContent = signedMoney(actual);
+
+    if (state.totalSpins < THEORY_MIN_SPINS) {
+      els.typicalRange.textContent = `After ${THEORY_MIN_SPINS} spins`;
+      els.theoryNote.textContent = state.totalSpins
+        ? `${state.totalSpins} spin${state.totalSpins === 1 ? '' : 's'} in. Short sessions swing a lot, so the typical range appears after ${THEORY_MIN_SPINS} spins.`
+        : THEORY_DEFAULT_NOTE;
+      return;
+    }
+
+    const spread = 2 * Math.sqrt(state.netVariance);
+    const low = Math.max(-state.totalWagered, state.expectedNet - spread);
+    const high = state.expectedNet + spread;
+    els.typicalRange.textContent = `${signedMoney(low)} to ${signedMoney(high)}`;
+
+    if (actual > high) {
+      els.theoryNote.textContent = 'Above the typical range: a lucky run. It does not change the odds or the house edge on the next spin.';
+    } else if (actual < low) {
+      els.theoryNote.textContent = 'Below the typical range: an unlucky run. The next spin has exactly the same odds as every other spin.';
+    } else {
+      els.theoryNote.textContent = 'Inside the typical range: this is normal variance around the house edge, not a pattern to bet into.';
+    }
+  }
+
   function resultExplanation(value, resolvedBets, net) {
     if (!resolvedBets.length) return 'Spin once to see how roulette variance treats this bet.';
     const wins = resolvedBets.filter(function (bet) { return bet.won; });
@@ -482,16 +548,20 @@
     return `The wheel landed on ${value}. All ${resolvedBets.length} active bet${resolvedBets.length === 1 ? '' : 's'} missed, so the active stake was lost.`;
   }
 
-  function finishSpin(value, spinBets) {
+  function finishSpin(value, spinBets, wheelType) {
     const color = numberColor(value);
     let net = 0;
     const resolvedBets = spinBets.map(function (bet) {
       const won = didBetWin(value, bet);
-      const payout = bet.betType === 'single' ? STRAIGHT_PAYOUT : EVEN_MONEY_PAYOUT;
-      const result = won ? bet.betAmount * payout : -bet.betAmount;
+      const result = betNetResult(value, bet);
       net += result;
       return Object.assign({}, bet, { won, result });
     });
+
+    const moments = spinMoments(spinBets, wheelType);
+    state.totalWagered += spinBets.reduce(function (total, bet) { return total + bet.betAmount; }, 0);
+    state.expectedNet += moments.mean;
+    state.netVariance += moments.variance;
 
     state.bankroll = Math.max(0, state.bankroll + net);
     state.totalSpins += 1;
@@ -549,7 +619,8 @@
     }
 
     const spinBets = state.activeBets.map(cloneBet);
-    const value = spinOutcome(els.wheelType.value);
+    const spinWheelType = els.wheelType.value;
+    const value = spinOutcome(spinWheelType);
     state.spinning = true;
     els.spinButton.disabled = true;
     updateControls();
@@ -574,7 +645,7 @@
     state.spinTimer = window.setTimeout(function () {
       state.spinTimer = null;
       stopSound('spin');
-      finishSpin(value, spinBets);
+      finishSpin(value, spinBets, spinWheelType);
     }, 2100);
   }
 
@@ -590,6 +661,9 @@
     state.activeBets = [];
     state.lastBets = [];
     state.totalSpins = 0;
+    state.totalWagered = 0;
+    state.expectedNet = 0;
+    state.netVariance = 0;
     state.currentStreakType = null;
     state.currentStreakCount = 0;
     state.biggestWin = 0;
