@@ -2723,6 +2723,70 @@ button.myth-card {
   color: #fff;
 }
 
+/* Graded quizzes (gamblers-fallacy-quiz.html): answer states and feedback. */
+.quiz-answer:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.quiz-answer.is-correct,
+.quiz-answer.is-wrong {
+  opacity: 1;
+  color: #fff;
+}
+
+.quiz-answer.is-correct {
+  border-color: rgba(88, 214, 141, 0.75);
+  background: rgba(88, 214, 141, 0.14);
+}
+
+.quiz-answer.is-wrong {
+  border-color: rgba(255, 107, 107, 0.75);
+  background: rgba(255, 107, 107, 0.12);
+}
+
+.quiz-answer.is-correct::after {
+  content: "\2713 Correct";
+  margin-left: 8px;
+  font-weight: 800;
+}
+
+.quiz-answer.is-wrong::after {
+  content: "\2717 Your pick";
+  margin-left: 8px;
+  font-weight: 800;
+}
+
+.quiz-feedback {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+}
+
+.quiz-feedback.is-correct {
+  border-color: rgba(88, 214, 141, 0.5);
+}
+
+.quiz-feedback.is-wrong {
+  border-color: rgba(255, 107, 107, 0.5);
+}
+
+.quiz-feedback p {
+  margin: 6px 0 0;
+}
+
+.quiz-next {
+  margin-top: 18px;
+}
+
+/* Keep the quiz top clear of the sticky header when the script scrolls to it. */
+#fallacy-quiz-card,
+#fallacy-quiz-result {
+  scroll-margin-top: 160px;
+}
+
 .quiz-result-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;
