@@ -2781,6 +2781,12 @@ button.myth-card {
   margin-top: 18px;
 }
 
+/* Keep the quiz top clear of the sticky header when the script scrolls to it. */
+#fallacy-quiz-card,
+#fallacy-quiz-result {
+  scroll-margin-top: 160px;
+}
+
 .quiz-result-layout {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;

@@ -88,7 +88,7 @@
       explanation: 'Blackjack cards are dealt without replacement, so if many low cards have come out, the rest of the shoe really is richer in high cards. That is why card counting works on paper. Roulette, dice, and slot spins reset completely every time.'
     },
     {
-      question: 'You double your roulette bet after every loss (Martingale). What happens to the house edge on a European wheel?',
+      question: 'You double your roulette bet after every loss (Martingale). What happens to the house edge on a standard European wheel?',
       answers: [
         { text: 'It drops to zero, because one win recovers every loss.' },
         { text: 'It stays at 2.70% of every dollar you bet.', correct: true },
@@ -96,7 +96,7 @@
         { text: 'It drops to about 1.35%.' }
       ],
       // European house edge 1/37 = 2.70%
-      explanation: 'Every bet still loses 2.70 cents per dollar on average. Doubling just pushes more total money through the wheel, so your expected loss grows, and a long losing streak can hit the table maximum or empty your bankroll first.'
+      explanation: 'Every bet still loses 2.70 cents per dollar on average. Doubling just pushes more total money through the wheel, so your expected loss grows, and a long losing streak can hit the table maximum or empty your bankroll first. (Tables with La Partage or En Prison rules cut the even-money edge to about 1.35%, but that comes from the table rule, not from doubling.)'
     },
     {
       question: 'Zero has not come up in the last 74 spins, twice as long as the 37 it "should" take. What is the chance it hits on the next spin?',
@@ -143,6 +143,10 @@
     } catch (e) {
       // Analytics must never break the quiz.
     }
+  }
+
+  function scrollBehavior() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   }
 
   function updateProgress() {
@@ -211,6 +215,7 @@
     els.next.textContent = current + 1 >= questions.length ? 'See my score' : 'Next question';
     els.next.hidden = false;
     els.next.focus({ preventScroll: true });
+    els.next.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
     updateProgress();
     track('quiz_answer', { question_number: current + 1, question_count: questions.length, correct: isCorrect });
   }
@@ -222,6 +227,7 @@
       return;
     }
     render(true);
+    els.card.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
 
   function showResult() {
@@ -260,12 +266,12 @@
       els.result.innerHTML = '';
       els.card.hidden = false;
       render(true);
-      els.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      els.card.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     });
     const heading = els.result.querySelector('h2');
     heading.setAttribute('tabindex', '-1');
     heading.focus({ preventScroll: true });
-    els.result.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    els.result.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   }
 
   els.next.addEventListener('click', next);
