@@ -239,6 +239,8 @@
           <li><strong>Assumes:</strong> The chosen deck count, dealer upcard, and true count set the card probabilities; blackjack payout is shown as context and does not change per-hand EV.</li>
           <li><strong>Does not guarantee:</strong> A winning hand or session, and it does not replace basic strategy discipline.</li>
         </ul>
+        <p><strong>How the math works:</strong> EV is the probability-weighted average result of each choice: the sum of each outcome's chance &times; what you win or lose. For example, with 6 decks and no count, standing on hard 16 against a dealer 10 comes out to about &minus;0.540 per $1 bet, and hitting comes out to about &minus;0.538. Both lose money on average, and the gap is tiny, but hitting loses slightly less, so it's the better play. The dealer's final hand is worked out exactly. The one shortcut is that card odds don't update as cards come out during the hand (see the model assumptions above).</p>
+        <p class="small-note">Built and maintained by Edge Over Luck. Last reviewed December 2026. Formulas and limits: <a href="how-we-calculate-odds.html">How We Calculate Odds</a> &middot; <a href="about.html">Who builds these tools</a></p>
         <p class="small-note">For limits, warning signs, and help resources, read our <a href="responsible-gambling.html">responsible gambling guide</a>.</p>
       </section>
     </div>
